@@ -1,0 +1,15 @@
+const fs = require('node:fs');
+const path = require('node:path');
+const vm = require('node:vm');
+const assert = require('node:assert/strict');
+const script = fs.readFileSync(path.join(__dirname, 'index.html'), 'utf8').split('<script>')[1].split('</script>')[0];
+new vm.Script(script);
+const sandbox = vm.createContext({});
+vm.runInContext(script.split('const canvas=')[0], sandbox);
+const run = expression => vm.runInContext(expression, sandbox);
+assert.equal(run('isVerticalRatio(1080,1920)'), true);
+assert.equal(run('isVerticalRatio(1920,1080)'), false);
+assert.equal(run('guideRect(4/5).h'), 1350);
+assert.equal(run('guideRect(1).y'), 420);
+assert.equal(run('cropRect(1920,1080).h'), 1920);
+console.log('5 core tests passed.');
